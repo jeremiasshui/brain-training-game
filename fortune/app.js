@@ -71,7 +71,11 @@
     if (!p.time) return void ($('err').textContent = '請輸入出生時間');
     if (y < 1920 || y > 2099) return void ($('err').textContent = '請輸入 1920–2099 年之間的日期');
     if (p.place === 'x' && !(Math.abs(p.lon) <= 180 && Math.abs(p.tz) <= 14)) return void ($('err').textContent = '請輸入正確的經度與時區');
-    run(p);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm) return run(p);
+    $('ldScene').innerHTML = ZW.scene('brush', 'calm', '道長正在為你排盤'); $('ldbar').style.width = '0'; $('loading').hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => { $('ldbar').style.width = '100%'; }));
+    setTimeout(() => { run(p); $('loading').hidden = true; }, 1300);   // 過場：道長揮毫排盤
   });
   function run(p) {
     try { compute(p); } catch (e) { return void ($('err').textContent = e.message === 'nolunar' ? '查無這個農曆日期，請確認月份大小與是否為閏月' : '此瀏覽器無法換算農曆，請改用新版 Chrome 或 Safari'); }
@@ -279,7 +283,8 @@
     si = Math.max(0, Math.min(steps.length - 1, i));
     steps.forEach((s, k) => s.classList.toggle('on', k === si));
     $('sayline').textContent = steps[si].dataset.say; $('err').textContent = '';
-    $('ava').innerHTML = ZW.avatar(['smile', 'calm', 'calm', 'talk', 'think', 'calm', 'smile', 'smile', 'think'][si] || 'calm');
+    const sc = [['tea', 'smile'], ['tea', 'calm'], ['think', 'think'], ['luopan', 'talk'], ['luopan', 'think'], ['hero', 'calm'], ['scroll', 'talk'], ['tea', 'smile'], ['think', 'calm']][si] || ['tea', 'calm'];
+    $('ava').innerHTML = ZW.scene(sc[0], sc[1]);
     $('prev').style.visibility = si ? 'visible' : 'hidden';
     $('next').hidden = si === steps.length - 1; $('go').hidden = si !== steps.length - 1;
     $('prog').textContent = `第 ${si + 1} 題，共 ${steps.length} 題`;
@@ -293,7 +298,8 @@
   $('next').onclick = () => { if (stepOk()) { show(si + 1); const f = steps[si].querySelector('input:not([type=radio]),select,textarea'); if (f) f.focus(); } };
   $('prev').onclick = () => show(si - 1);
   $('form').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && si < steps.length - 1) { e.preventDefault(); $('next').click(); } });
-  $('heroAva').innerHTML = ZW.avatar('smile', true);
+  $('heroAva').innerHTML = ZW.scene('hero', 'smile', '雲樵道長站在山頂迎著朝陽');
+  $('chatAva').innerHTML = ZW.avatar('smile');
   $('noTime').onclick = () => {
     const p = readForm(); let y, m, d;
     try { [y, m, d] = p.birth.split('-').map(Number); if (p.cal === 'lunar') [y, m, d] = lunarToSolar(y, m, d, p.leapM); if (!y) throw 0; } catch (_) { return void ($('err').textContent = '請先回上一題填好出生日期'); }

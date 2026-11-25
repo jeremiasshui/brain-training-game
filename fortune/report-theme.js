@@ -127,7 +127,7 @@ var ZW = globalThis.ZW = globalThis.ZW || {};
     const punch = a.punch ? [esc(a.punch.not), esc(a.punch.is)] : T.PUNCH[jiP];
     const M = ZW.MAIN, one = p => first(M[eff(p).stars[0]][p], 2);
     const now = a.now ? ['money', 'work', 'love', 'home', 'body'].map(x => esc(a.now[x])) : [one(4), (D(c.job) ? first(D(c.job), 2) : '') + first(M[eff(8).stars[0]][8]), (ZW.BZ.REL[c.rel] ? first(ZW.BZ.REL[c.rel]) : '') + (k.q.zodiac.length || k.q.places.length || k.q.ages.length ? `你想找的是${k.q.items.filter(x => !/年$|今年|明年|後年/.test(x)).join('、')}的人，條件很清楚；但你夫妻宮的${eff(2).stars[0]}說的是另一件事：${first(M[eff(2).stars[0]][2])}` : first(M[eff(2).stars[0]][2])), one(9), one(5)];
-    return `<div class="card2"><div class="cr"><b>農曆</b><span>${chart.yearGZ}年 ${chart.lunar.leap ? '閏' : ''}${chart.lunar.month}月 ${chart.lunar.day}日</span></div><div class="cr"><b>生時</b><span>${BR[chart.hour]}時・${chart.yang ? '陽' : '陰'}${chart.gender}</span></div><div class="cr"><b>命宮</b><span>${line(0)}</span></div><div class="cr"><b>生年忌</b><span>${chart.hua.忌}，在${pn(jiP)}</span></div></div>` +
+    return `${ZW.scene ? `<div class="chimg">${ZW.scene('luopan', 'talk', '道長捧著羅盤看你的命盤')}</div>` : ''}<div class="card2"><div class="cr"><b>農曆</b><span>${chart.yearGZ}年 ${chart.lunar.leap ? '閏' : ''}${chart.lunar.month}月 ${chart.lunar.day}日</span></div><div class="cr"><b>生時</b><span>${BR[chart.hour]}時・${chart.yang ? '陽' : '陰'}${chart.gender}</span></div><div class="cr"><b>命宮</b><span>${line(0)}</span></div><div class="cr"><b>生年忌</b><span>${chart.hua.忌}，在${pn(jiP)}</span></div></div>` +
       (c.concern ? `<p class="say">你說：「${c.concern}」。這件事我記下了。先從你這個人看起，答案多半在裡面。</p>${k.q.items.length ? `<p>你寫下的條件有：${k.q.items.map(x => '「' + x + '」').join('、')}。每一個我都會對照命盤，答案在第三章「去留」與八字第五章。</p>` : ''}` : '<p class="say">先別急。我先說你現在的樣子，再說為什麼，最後說往哪裡走。</p>') +
       `<div class="faces"><div class="fh"><span>別人看到的 <b>表</b></span><span><b class="li">裏</b> 實際上的</span></div>${faces.map(f => `<div class="fr"><span>${f[0]}</span><span>${f[1]}</span></div>`).join('')}</div>` +
       `<p class="punch">${punch[0]}<br><strong>${punch[1]}</strong></p>` +
@@ -150,10 +150,11 @@ var ZW = globalThis.ZW = globalThis.ZW || {};
       `<h4>停損線</h4><p class="stop">${T.STOP[jiP]}</p><p>停損線是事先訂好的。等到事情發生時才決定要不要停，通常已經停不下來了。</p>`;
   }
 
+  const CHIMG = { c1: 'think', c2: 'tea', c3: 'scroll', c4: 'hero', pa: 'brush', ch: 'brush' };
   ZW.themeBuild = function (chart, bazi, c, today, ai, pid) {
     const k = ctxOf(chart, bazi, c, today), data = chapters(k), list = [...CH, appx(c)]; ai = ai || {};
     const secs = [{ id: 'now', title: '現狀', html: intro(k, ai.intro) }];
-    list.forEach(([key, title, sub]) => secs.push({ id: key, title, html: `<p class="chsub">${sub}</p><div class="sumbox"><b>先說結論</b><ul>${(data.sum[key] || []).map(x => `<li>${x}</li>`).join('')}</ul></div>` + T.SEC[key].map((d, n) => renderSec(d, data[key][n], n, (ai[key] || [])[n])).join(''), ai: !!ai[key] }));
+    list.forEach(([key, title, sub]) => secs.push({ id: key, title, html: `${ZW.scene ? `<div class="chimg">${ZW.scene(CHIMG[key] || 'tea', 'calm', title)}</div>` : ''}<p class="chsub">${sub}</p><div class="sumbox"><b>先說結論</b><ul>${(data.sum[key] || []).map(x => `<li>${x}</li>`).join('')}</ul></div>` + T.SEC[key].map((d, n) => renderSec(d, data[key][n], n, (ai[key] || [])[n])).join(''), ai: !!ai[key] }));
     secs.push({ id: 'act', title: '行動表與停損線', html: actions(k, pid) });
     return { secs, data, list, k };
   };
